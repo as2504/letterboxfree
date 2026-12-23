@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy at letterboxfree</title>
+<meta name="description" content="What the letterboxfree site and browser extension do with your film history.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0 auto; max-width: 68ch; padding: 28px 20px 64px; background: #000; color: #fff; font: 400 16px/1.55 "Libre Franklin", Arial, sans-serif; }
+  a { color: inherit; text-underline-offset: 3px; }
+  .brand { font-weight: 800; letter-spacing: -.045em; text-transform: uppercase; text-decoration: none; font-size: 20px; }
+  h1 { font-size: clamp(44px, 11vw, 84px); font-weight: 800; letter-spacing: -.05em; line-height: .9; text-transform: uppercase; margin: 48px 0 28px; }
+  h2 { font-size: 18px; font-weight: 800; margin: 0 0 8px; }
+  section { border-top: 1px solid #343434; padding: 20px 0; } p, ul { margin: 0 0 10px; } ul { padding-left: 20px; } .soft { color: #a8a8a8; }
+</style>
+</head>
+<body>
+<a class="brand" href="/">letterboxfree</a>
+<h1>Privacy</h1>
+<p>letterboxfree is a free project by <a href="https://sumitsk.in">Sumit</a>. It has no ads and no tracking, and your data is never sold. It isn’t affiliated with Letterboxd.</p>
+<br>
+<section><h2>The browser extension</h2>
+<p>When you click Get my stats on letterboxfree, the extension asks Letterboxd for your own data export, using the Letterboxd sign-in already in your browser, and passes it to the letterboxfree page you clicked on.</p>
+<ul><li>It only does this when you click.</li><li>It never sees your password, and it doesn’t read your browsing on Letterboxd or anywhere else.</li><li>It keeps nothing, and sends nothing to anyone but that page.</li></ul></section>
+<section><h2>On the site</h2>
+<p>From the export, the site reads your username and name, and the films you’ve watched, logged, rated and liked. This stays in your browser unless you choose to save it.</p>
+<p>To find posters, cast and crew, film titles, years and TMDB numbers are sent to our server, which looks them up on Wikidata and Wikipedia. Those details about films, not about you, are kept so they load faster for everyone.</p></section>
+<section><h2>If you choose “Use on my phone”</h2>
+<p>Your film history is saved online in a database hosted by Supabase. It opens with a private link that only you are given. Anyone you share that link with can see and delete it. We check your public Letterboxd diary about once a day, and when you open the app, to add new films.</p></section>
+<section><h2>Deleting it</h2>
+<p>Open About and choose Delete my data. That removes the saved copy from the database and from the browser you’re using. Other devices drop theirs the next time they open the site online.</p></section>
+<section><h2>Services involved</h2>
+<p>The site runs on Vercel and its database on Supabase. Pictures come from Wikimedia and sometimes TMDB or Letterboxd, and lettering from Google Fonts. Like any site you visit, these can see your IP address when your browser connects to them.</p></section>
+<section><h2>Questions</h2>
+<p>Get in touch through <a href="https://sumitsk.in">sumitsk.in</a>, or open an issue on <a href="https://github.com/as2504/letterboxfree/issues">GitHub</a>.</p>
+<p class="soft">Last updated 24 December 2026.</p></section>
+</body>
+</html>

@@ -223,6 +223,7 @@ async function lookup(mine) {
   if (mine !== run) return;
   Object.assign(state, result);
   render();
+  if (state.key) offerInstall();
 }
 
 /* ---------- stats: a strip of tiles on the left, one screen per section ---------- */
@@ -298,8 +299,9 @@ const VIEWS = {
       ${state.failed ? '<p style="margin-top:20px">Some film details didn’t load, so a few numbers are low. <button class="link" data-act="retry">Try again</button></p>'
         : feed ? `<p style="margin-top:20px">Only the ${plural(lib.entries.length, 'latest entry', 'latest entries')} from the public feed. <button class="link" data-act="home">Get my full history</button></p>` : ''}
       ${state.raw.gap ? '<p style="margin-top:20px">You’ve logged a lot lately, so some films may be missing. Click Get my stats on a computer to catch up.</p>' : ''}
-      ${PHONE && !INSTALLED ? `<p style="margin-top:20px"><button class="btn quiet" data-act="phone">${state.key ? 'Add to my home screen' : 'Keep this on my phone'}</button></p>` : ''}</div>
-      ${s.top.length ? `<div><h3>Highest rated</h3><div class="strip">${s.top.map(tile).join('')}</div></div>` : ''}</div>`;
+      ${PHONE && !INSTALLED ? `<p style="margin-top:20px"><button class="btn quiet" data-act="phone">${state.key ? 'Install the app' : 'Keep this on my phone'}</button></p>` : ''}</div>
+      ${s.top.length ? `<div class="card"><h3>Highest rated</h3><div class="strip">${s.top.map(tile).join('')}</div></div>` : ''}
+      <div class="links"><button class="btn quiet" data-act="home">Change account</button><button class="btn quiet" data-view="about">About</button></div></div>`;
   } },
   diary: { label: 'Diary', needs: () => true, tile: (s) => [s.last, s.first], draw(s) {
     const { scope } = state, feed = state.lib.source === 'feed', ages = s.timeline.length;
@@ -359,7 +361,7 @@ const VIEWS = {
       <p>Film data and portraits come from Wikidata and Wikimedia Commons. ${state.source === 'tmdb' ? 'Posters come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.' : 'Posters come from Wikipedia and belong to their owners. Critics’ averages come from Wikidata and are mostly from Rotten Tomatoes.'}</p>
       <p>Gender and birth years are as recorded on Wikidata, and may be missing or wrong. Prize totals are the winners it lists, so some older ones are missing.</p>
       <p>letterboxfree isn’t affiliated with Letterboxd. ${state.key ? 'Your history is saved online for your private link, and new public diary entries are added to it.' : 'Your history stays in this browser.'}</p>
-      <p>${CREDIT}.</p>
+      <p>${CREDIT}. <a href="/privacy.html">Privacy</a></p>
       ${state.lib.source === 'feed' && !state.key ? '' : `<p><button class="link" data-act="forget">${state.key ? 'Delete my data' : 'Remove my data from this browser'}</button></p>`}</div></div>`;
   } },
 };
@@ -495,7 +497,22 @@ document.addEventListener('keydown', (e) => {
 /* ---------- on the phone ---------- */
 const phone = document.querySelector('#phone');
 let installPrompt = null, updated = null, checkedAt = 0;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  if (phone.open) openPhone(); // swap the written steps for the button
+});
+addEventListener('appinstalled', () => { localStorage.setItem(ASKED, '1'); if (phone.open) phone.close(); });
+
+// Browsers won't let a page install itself, so once per phone, ask as soon as the stats are up.
+const ASKED = 'letterboxfree.asked';
+async function offerInstall() {
+  if (!PHONE || INSTALLED || localStorage.getItem(ASKED)) return;
+  for (let i = 0; i < 10 && !installPrompt; i++) await new Promise((r) => setTimeout(r, 200)); // the browser's offer comes a moment after loading
+  if (!state.key || document.querySelector('dialog[open]') || !app.querySelector('.stats')) return;
+  localStorage.setItem(ASKED, '1');
+  openPhone();
+}
 
 async function keepOnline(raw, key) {
   const saved = await cloud.push(raw, key);
@@ -508,14 +525,14 @@ async function keepOnline(raw, key) {
 function openPhone(error = '') {
   const { key } = state;
   const x = '<button class="x" data-do="close" aria-label="Close">Close</button>';
-  const add = IOS ? '<p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>'
-    : installPrompt ? '<button class="btn" data-do="install">Install</button>' : '<p>Open your browser’s menu and tap <b>Add to Home screen</b> or <b>Install app</b>.</p>';
+  const add = installPrompt ? '<button class="btn" data-do="install">Install</button>'
+    : `<ol class="how">${IOS ? '<li>In Safari, tap <b>Share</b></li><li>Tap <b>Add to Home Screen</b></li>' : '<li>Open your browser’s menu</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b></li>'}</ol>`;
   phone.innerHTML = `${x}${!key ? `<h2>${PHONE ? 'Keep it here' : 'Take it with you'}</h2>
       <p>This saves your film history online, so your phone can open it even when your computer is off. New films from your public Letterboxd diary are added by themselves.</p>
       <p class="soft">Only people with your private link can see it. Delete it any time from About.</p>
       ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
       <button class="btn" data-do="save">${PHONE ? 'Save' : 'Save and show the code'}</button>`
-    : PHONE ? `<h2>One last tap</h2><p>Put letterboxfree on your home screen and open it like any app.</p>${add}`
+    : PHONE ? `<img class="appicon" src="/icon-192.png" alt=""><h2>Install the app</h2><p>Opens full screen from your home screen, with your new films already added.</p>${add}<button class="btn quiet" data-do="close">Not now</button>`
     : `<h2>Scan with your phone</h2>${qrSvg(cloud.linkFor(key))}
       <p>Your stats open there. Then add them to your home screen; the page shows you how.</p>
       <p class="soft">Anyone with this code can see and delete your saved stats, so keep it to yourself. <button class="link" data-do="copy">Copy the link instead</button></p>`}`;
