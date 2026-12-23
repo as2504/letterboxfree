@@ -74,7 +74,7 @@ test('csv handles quotes, escaped quotes and newlines', () => {
 });
 
 test('a non-ZIP is rejected', async () => {
-  await assert.rejects(readExport(new ArrayBuffer(50)), /isn't a ZIP/);
+  await assert.rejects(readExport(new ArrayBuffer(50)), /something unexpected/);
 });
 
 test('feed parsing skips lists and decodes entities', () => {

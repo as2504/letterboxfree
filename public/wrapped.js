@@ -89,7 +89,7 @@ async function drawCard({ name, year, partial, stats: s }) {
     g.fillStyle = '#333'; g.fillRect(edge, y - 56, wide, 2); g.fillStyle = '#fff';
     text(label.toUpperCase(), edge, y + 6, small); text(value.toUpperCase(), 1080 - edge, y + 12, display(46), 760, 'right'); y += 96;
   }
-  text('LETTERBOXFREE', edge, 1872, display(38));
+  text('LETTERBOXFREE.SUMITSK.IN', edge, 1872, display(38));
   return c;
 }
 

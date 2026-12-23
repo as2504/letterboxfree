@@ -1,5 +1,6 @@
 import { fromWikidata } from '../lib/wikidata.js';
 import { fromTmdb } from '../lib/tmdb.js';
+import { hasStore, loadFilms, saveFilms } from '../lib/store.js';
 
 const MAX = 40;
 const cache = new Map(); // warm-instance cache; films are shared between visitors
@@ -42,11 +43,20 @@ export default async function handler(req, res) {
   const key = process.env.TMDB_API_KEY;
   try {
     const fresh = new Map();
-    const missing = films.filter((f) => !cache.has(keyOf(f)));
+    let missing = films.filter((f) => !cache.has(keyOf(f)));
+    // Films anyone has looked up before come from the database. Without one, or if it's down, look them up as usual.
+    const filed = (f) => `${key ? 'tmdb' : 'wikidata'}|${keyOf(f)}`;
+    if (missing.length && hasStore()) {
+      const known = await loadFilms(missing.map(filed)).catch((e) => { console.error(e.message); return new Map(); });
+      for (const f of missing) if (known.has(filed(f))) cache.set(keyOf(f), known.get(filed(f)));
+      missing = missing.filter((f) => !cache.has(keyOf(f)));
+    }
     if (missing.length) {
       const found = await look(missing, key);
       if (cache.size > 20000) cache.clear();
       missing.forEach((f, i) => { fresh.set(keyOf(f), found[i]); if (!found[i]?.incomplete) cache.set(keyOf(f), found[i]); });
+      const keep = new Map(missing.map((f, i) => [filed(f), found[i]]).filter(([, d]) => d && !d.incomplete));
+      if (keep.size && hasStore()) await saveFilms([...keep]).catch((e) => console.error(e.message));
     }
     send(200, { source: key ? 'tmdb' : 'wikidata', films: films.map((f) => cache.get(keyOf(f)) ?? fresh.get(keyOf(f)) ?? null) });
   } catch (e) {

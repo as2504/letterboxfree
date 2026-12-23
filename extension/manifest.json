@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "letterboxfree",
+  "version": "0.1.0",
+  "description": "Brings your own Letterboxd history to letterboxfree in one click. Free stats and a yearly Wrapped.",
+  "homepage_url": "https://letterboxfree.sumitsk.in/",
+  "minimum_chrome_version": "111",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "permissions": ["scripting"],
+  "host_permissions": ["https://letterboxd.com/*", "https://letterboxfree.sumitsk.in/*", "http://localhost:3000/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://letterboxfree.sumitsk.in/*", "http://localhost:3000/*"],
+      "js": ["page.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

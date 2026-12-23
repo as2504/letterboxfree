@@ -1,10 +1,10 @@
-// Reads a Letterboxd export ZIP in the browser. The file itself is never uploaded.
+// Reads the export the extension hands over. It stays in the browser.
 
 export async function unzip(buffer, wanted) {
   const view = new DataView(buffer);
   let end = buffer.byteLength - 22;
   while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
-  if (end < 0) throw new Error("That file isn't a ZIP. Choose the one Letterboxd gave you, without unpacking it.");
+  if (end < 0) throw new Error("Letterboxd sent back something unexpected. Try again in a minute.");
   const files = {};
   let at = view.getUint32(end + 16, true);
   for (let n = view.getUint16(end + 10, true); n > 0; n--) {
@@ -47,7 +47,7 @@ export function parseCsv(text) {
 export async function readExport(buffer) {
   const files = await unzip(buffer, ['profile.csv', 'watched.csv', 'diary.csv', 'ratings.csv', 'likes/films.csv']);
   if (!files['watched.csv'] && !files['diary.csv']) {
-    throw new Error("That ZIP doesn't look like a Letterboxd export: it has no watched.csv or diary.csv.");
+    throw new Error("Letterboxd didn't include any films. Try again in a minute.");
   }
   const rows = (name) => (files[name] ? parseCsv(files[name]) : []);
   const film = (r) => ({ title: r.Name, year: Number(r.Year) || null });

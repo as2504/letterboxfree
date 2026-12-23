@@ -5,15 +5,17 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import feed from './api/feed.js';
 import films from './api/films.js';
+import library from './api/library.js';
+import refresh from './api/refresh.js';
 
 try { process.loadEnvFile('.env'); } catch { /* .env is optional */ }
 
 const root = fileURLToPath(new URL('./public', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+  '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json; charset=utf-8',
 };
-const api = { '/api/feed': feed, '/api/films': films };
+const api = { '/api/feed': feed, '/api/films': films, '/api/library': library, '/api/refresh': refresh };
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
@@ -22,7 +24,7 @@ createServer(async (req, res) => {
       let body = '';
       for await (const chunk of req) {
         body += chunk;
-        if (body.length > 1e6) { res.writeHead(413).end(); return; }
+        if (body.length > 4.5e6) { res.writeHead(413).end(); return; }
       }
       try { req.body = body ? JSON.parse(body) : undefined; } catch { res.writeHead(400).end(); return; }
       return await api[pathname](req, res);
